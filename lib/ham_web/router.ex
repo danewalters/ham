@@ -17,21 +17,20 @@ defmodule HamWeb.Router do
   scope "/", HamWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    # One live_session so the sticky wireless set keeps playing while you
+    # move between pages.
+    live_session :listening, on_mount: HamWeb.Listening do
+      live "/", LibraryLive, :index
+      live "/stations/new", LibraryLive, :new
+      live "/stations/:id/edit", LibraryLive, :edit
+      live "/discover", DiscoverLive, :index
+    end
   end
-
-  # Other scopes may use custom stacks.
-  # scope "/api", HamWeb do
-  #   pipe_through :api
-  # end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:ham, :dev_routes) do
     # If you want to use the LiveDashboard in production, you should put
     # it behind authentication and allow only admins to access it.
-    # If your application does not have an admins-only section yet,
-    # you can use Plug.BasicAuth to set up some basic authentication
-    # as long as you are also using SSL (which you should anyway).
     import Phoenix.LiveDashboard.Router
 
     scope "/dev" do

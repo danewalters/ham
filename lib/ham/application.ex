@@ -7,18 +7,19 @@ defmodule Ham.Application do
 
   @impl true
   def start(_type, _args) do
-    children = [
-      HamWeb.Telemetry,
-      Ham.Repo,
-      {Ecto.Migrator,
-       repos: Application.fetch_env!(:ham, :ecto_repos), skip: skip_migrations?()},
-      {DNSCluster, query: Application.get_env(:ham, :dns_cluster_query) || :ignore},
-      {Phoenix.PubSub, name: Ham.PubSub},
-      # Start a worker by calling: Ham.Worker.start_link(arg)
-      # {Ham.Worker, arg},
-      # Start to serve requests, typically the last entry
-      HamWeb.Endpoint
-    ]
+    children =
+      [
+        HamWeb.Telemetry,
+        Ham.Repo,
+        {Ecto.Migrator,
+         repos: Application.fetch_env!(:ham, :ecto_repos), skip: skip_migrations?()},
+        {DNSCluster, query: Application.get_env(:ham, :dns_cluster_query) || :ignore},
+        {Phoenix.PubSub, name: Ham.PubSub},
+        {Task.Supervisor, name: Ham.TaskSupervisor},
+        Ham.Radio.Cache,
+        # Start to serve requests, typically the last entry
+        HamWeb.Endpoint
+      ] ++ warmup()
 
     # See https://elixir.hexdocs.pm/Supervisor.html
     # for other strategies and supported options
@@ -32,6 +33,14 @@ defmodule Ham.Application do
   def config_change(changed, _new, removed) do
     HamWeb.Endpoint.config_change(changed, removed)
     :ok
+  end
+
+  # Fill the directory cache in the background so the first visit to the
+  # world dial is instant. A one-off, temporary task.
+  defp warmup do
+    if Application.get_env(:ham, :radio_warmup, true),
+      do: [Supervisor.child_spec({Task, &Ham.Radio.Directory.warm/0}, id: :radio_warmup)],
+      else: []
   end
 
   defp skip_migrations?() do

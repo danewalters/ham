@@ -36,3 +36,13 @@ config :phoenix_live_view,
 # Sort query params output of verified routes for robust url comparisons
 config :phoenix,
   sort_verified_routes_query_params: true
+
+# Outbound HTTP goes through Req.Test stubs; the response cache is off so
+# every test sees its own stub.
+config :ham,
+  radio_cache: false,
+  radio_warmup: false,
+  radio_browser_hedge_ms: 50,
+  radio_browser_mirrors: ["https://mirror-a.test", "https://mirror-b.test"],
+  radio_browser_req: [plug: {Req.Test, Ham.Radio.Directory}, retry: false],
+  icy_req: [plug: {Req.Test, Ham.Radio.Icy}, retry: false]

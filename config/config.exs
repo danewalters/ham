@@ -27,6 +27,16 @@ config :phoenix_live_view,
   # the attribute set on all root tags. Used for Phoenix.LiveView.ColocatedCSS.
   root_tag_attribute: "phx-r"
 
+# Radio Browser mirrors, asked in this order with hedging (the mirror that
+# answered last is asked first). See Ham.Radio.Directory.
+config :ham, :radio_browser_mirrors, [
+  "https://de2.api.radio-browser.info",
+  "https://fi1.api.radio-browser.info",
+  "https://de1.api.radio-browser.info",
+  "https://nl1.api.radio-browser.info",
+  "https://at1.api.radio-browser.info"
+]
+
 # Configure the mailer
 #
 # By default it uses the "Local" adapter which stores the emails
@@ -41,7 +51,7 @@ config :esbuild,
   version: "0.25.4",
   ham: [
     args:
-      ~w(js/app.js --bundle --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=.),
+      ~w(js/app.js --bundle --splitting --format=esm --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=.),
     cd: Path.expand("../assets", __DIR__),
     env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
   ]

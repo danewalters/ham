@@ -4,6 +4,7 @@ import Config
 config :ham, Ham.Repo,
   database: Path.expand("../ham_dev.db", __DIR__),
   pool_size: 5,
+  journal_mode: :wal,
   stacktrace: true,
   show_sensitive_data_on_connection_error: true
 
